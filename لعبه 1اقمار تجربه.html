@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة أقمار - لعبة الحظ المجانية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a0b2e 0%, #2d1b69 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* الهيدر */
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: #ffd700;
+            animation: spin 20s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .logo h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, #ffd700, #ffa500);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .tagline {
+            color: #aaa;
+            font-size: 1.1rem;
+        }
+
+        /* معلومات اللاعب */
+        .player-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .player-stats {
+            display: flex;
+            gap: 30px;
+        }
+
+        .stat-box {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        /* المحتوى الرئيسي */
+        .main-content {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* لوحة اللعبة */
+        .game-board {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            padding: 25px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-title {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #ffd700;
+            font-size: 1.8rem;
+        }
+
+        /* خيارات اللعب */
+        .game-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .game-mode {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .game-mode:hover {
+            background: rgba(255, 215, 0, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .game-mode.selected {
+            background: rgba(255, 215, 0, 0.3);
+            border-color: #ffd700;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .mode-icon {
+            font-size: 3rem;
+            color: #ffd700;
+            margin-bottom: 15px;
+        }
+
+        .mode-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .mode-desc {
+            color: #ccc;
+            font-size: 0.95rem;
+        }
+
+        /* منطقة اللعبة */
+        .game-area {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .moon-display {
+            font-size: 8rem;
+            color: #ffd700;
+            margin: 20px 0;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.7);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .game-status {
+            font-size: 1.3rem;
+            margin: 20px 0;
+            color: #ffd700;
+            min-height: 30px;
+        }
+
+        .players-turn {
+            background: rgba(255, 215, 0, 0.2);
+            padding: 15px 30px;
+            border-radius: 50px;
+            margin: 20px 0;
+            font-size: 1.2rem;
+        }
+
+        /* أزرار التحكم */
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-play {
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            color: black;
+        }
+
+        .btn-play:hover:not(:disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 140, 0, 0.4);
+        }
+
+        .btn-stop {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+        }
+
+        .btn-stop:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 65, 108, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* لوحة المتصدرين */
+        .leaderboard {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            padding: 25px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .leaderboard-title {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #ffd700;
+            font-size: 1.5rem;
+        }
+
+        .leaderboard-list {
+            list-style: none;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(-5px);
+        }
+
+        .leaderboard-item.current-user {
+            background: rgba(255, 215, 0, 0.2);
+            border: 1px solid rgba(255, 215, 0, 0.5);
+        }
+
+        .player-rank {
+            width: 35px;
+            height: 35px;
+            background: rgba(255, 215, 0, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .player-rank.top-3 {
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            color: black;
+        }
+
+        .player-name {
+            flex-grow: 1;
+            margin: 0 15px;
+        }
+
+        .player-points {
+            font-weight: bold;
+            color: #ffd700;
+            font-size: 1.2rem;
+        }
+
+        /* منطقة الدردشة */
+        .chat-area {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 25px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-title {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .chat-messages {
+            height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .message.system {
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+            font-style: italic;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex-grow: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .chat-input button {
+            padding: 12px 25px;
+            background: #ffd700;
+            color: black;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* الإشعارات */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* الفوتر */
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 40px;
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .rules {
+            background: rgba(255, 215, 0, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .rules h3 {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .rules ul {
+            list-style: none;
+            padding-right: 20px;
+        }
+
+        .rules li {
+            margin-bottom: 8px;
+            padding-right: 10px;
+        }
+
+        .rules li:before {
+            content: "•";
+            color: #ffd700;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-moon"></i>
+                <h1>لعبة أقمار</h1>
+            </div>
+            <p class="tagline">لعبة حظ مجانية - اربح نقطة مع كل فوز - تنافس مع 100 لاعب في التصنيف</p>
+        </header>
+
+        <div class="player-info">
+            <div class="player-stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="playerPoints">0</div>
+                    <div class="stat-label">النقاط</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="playerRank">#-</div>
+                    <div class="stat-label">المركز</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="playerWins">0</div>
+                    <div class="stat-label">الفوز</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="onlinePlayers">0</div>
+                    <div class="stat-label">لاعبين متصلين</div>
+                </div>
+            </div>
+            <div>
+                <button class="btn btn-stop" id="changeNameBtn">
+                    <i class="fas fa-user-edit"></i> تغيير الاسم
+                </button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="game-board">
+                <h2 class="game-title">اختر طريقة اللعب</h2>
+                
+                <div class="game-options">
+                    <div class="game-mode selected" data-mode="bot">
+                        <div class="mode-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <h3 class="mode-title">العب ضد الروبوت</h3>
+                        <p class="mode-desc">تدرب ضد الذكاء الاصطناعي</p>
+                    </div>
+                    
+                    <div class="game-mode" data-mode="random">
+                        <div class="mode-icon">
+                            <i class="fas fa-random"></i>
+                        </div>
+                        <h3 class="mode-title">لاعب عشوائي</h3>
+                        <p class="mode-desc">العب ضد لاعب حقيقي عشوائي</p>
+                    </div>
+                    
+                    <div class="game-mode" data-mode="friend">
+                        <div class="mode-icon">
+                            <i class="fas fa-user-friends"></i>
+                        </div>
+                        <h3 class="mode-title">دعوة صديق</h3>
+                        <p class="mode-desc">ارسل رابط الدعوة لصديق</p>
+                    </div>
+                </div>
+
+                <div class="game-area">
+                    <div class="moon-display" id="moonDisplay">
+                        <i class="fas fa-moon"></i>
+                    </div>
+                    
+                    <div class="game-status" id="gameStatus">
+                        اختر طريقة اللعب واضغط ابدأ
+                    </div>
+                    
+                    <div class="players-turn" id="playersTurn">
+                        انتظر بداية الجولة...
+                    </div>
+                    
+                    <div class="game-controls">
+                        <button class="btn btn-play" id="playBtn">
+                            <i class="fas fa-play"></i> ابدأ اللعبة
+                        </button>
+                        <button class="btn btn-stop" id="stopBtn" disabled>
+                            <i class="fas fa-stop"></i> إنهاء الجولة
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="leaderboard">
+                <h2 class="leaderboard-title">أفضل 10 لاعبين</h2>
+                <ul class="leaderboard-list" id="leaderboardList">
+                    <!-- سيتم ملؤها بالجافاسكريبت -->
+                </ul>
+                
+                <div class="rules">
+                    <h3><i class="fas fa-info-circle"></i> قواعد اللعبة:</h3>
+                    <ul>
+                        <li>كل فوز = نقطة واحدة</li>
+                        <li>التصنيف يضم أفضل 100 لاعب فقط</li>
+                        <li>اللعبة مجانية بالكامل</li>
+                        <li>لا يوجد دفع حقيقي</li>
+                        <li>اللعبة تعتمد على الحظ</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-area">
+            <h2 class="chat-title"><i class="fas fa-comments"></i> دردشة اللاعبين</h2>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message system">مرحباً بك في لعبة أقمار! ابدأ باللعب الآن.</div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="اكتب رسالة هنا...">
+                <button id="sendChatBtn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <footer>
+            <p>لعبة أقمار - لعبة حظ مجانية © 2023</p>
+            <p>هذه اللعبة ترفيهية ولا تتضمن أي دفعات حقيقية</p>
+        </footer>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // بيانات اللعبة
+        const gameState = {
+            playerName: `اللاعب_${Math.floor(Math.random() * 1000)}`,
+            points: 0,
+            wins: 0,
+            rank: 101,
+            gameMode: 'bot',
+            isPlaying: false,
+            isPlayerTurn: true,
+            currentGameId: null,
+            opponent: null
+        };
+
+        // بيانات المتصدرين (100 لاعب كحد أقصى)
+        let leaderboard = [];
+        let onlinePlayers = 0;
+        let chatMessages = [];
+
+        // تهيئة المتصدرين
+        function initLeaderboard() {
+            leaderboard = [];
+            // إنشاء بيانات عشوائية للمتصدرين
+            for (let i = 1; i <= 100; i++) {
+                leaderboard.push({
+                    id: i,
+                    name: `اللاعب_${i}`,
+                    points: Math.floor(Math.random() * 1000),
+                    wins: Math.floor(Math.random() * 500),
+                    isOnline: Math.random() > 0.7
+                });
+            }
+            
+            // ترتيب تنازلي حسب النقاط
+            leaderboard.sort((a, b) => b.points - a.points);
+            
+            // تحديث رقم المركز
+            leaderboard.forEach((player, index) => {
+                player.rank = index + 1;
+            });
+            
+            // إضافة اللاعب الحالي إذا لم يكن في القائمة
+            const playerInLeaderboard = leaderboard.find(p => p.id === 999);
+            if (!playerInLeaderboard) {
+                gameState.rank = 101; // خارج التصنيف
+            } else {
+                gameState.rank = playerInLeaderboard.rank;
+            }
+            
+            updateLeaderboardDisplay();
+        }
+
+        // تحديث عرض المتصدرين
+        function updateLeaderboardDisplay() {
+            const list = document.getElementById('leaderboardList');
+            list.innerHTML = '';
+            
+            // عرض أفضل 10 لاعبين
+            leaderboard.slice(0, 10).forEach(player => {
+                const li = document.createElement('li');
+                li.className = 'leaderboard-item';
+                
+                // إذا كان هذا هو اللاعب الحالي
+                if (player.id === 999) {
+                    li.classList.add('current-user');
+                }
+                
+                li.innerHTML = `
+                    <div class="player-rank ${player.rank <= 3 ? 'top-3' : ''}">${player.rank}</div>
+                    <div class="player-name">${player.name} ${player.isOnline ? '<i class="fas fa-circle" style="color: #4CAF50; font-size: 0.8rem;"></i>' : ''}</div>
+                    <div class="player-points">${player.points}</div>
+                `;
+                
+                list.appendChild(li);
+            });
+            
+            // تحديث إحصائيات اللاعب
+            document.getElementById('playerPoints').textContent = gameState.points;
+            document.getElementById('playerWins').textContent = gameState.wins;
+            document.getElementById('playerRank').textContent = `#${gameState.rank}`;
+            
+            // تحديث عدد اللاعبين المتصلين
+            onlinePlayers = leaderboard.filter(p => p.isOnline).length;
+            document.getElementById('onlinePlayers').textContent = onlinePlayers;
+        }
+
+        // تغيير اسم اللاعب
+        document.getElementById('changeNameBtn').addEventListener('click', function() {
+            const newName = prompt('ادخل اسمك الجديد:', gameState.playerName);
+            if (newName && newName.trim() !== '') {
+                gameState.playerName = newName.trim();
+                showNotification(`تم تغيير الاسم إلى: ${gameState.playerName}`);
+                
+                // تحديث اسم اللاعب في المتصدرين
+                const playerIndex = leaderboard.findIndex(p => p.id === 999);
+                if (playerIndex !== -1) {
+                    leaderboard[playerIndex].name = gameState.playerName;
+                }
+                
+                updateLeaderboardDisplay();
+            }
+        });
+
+        // اختيار طريقة اللعب
+        document.querySelectorAll('.game-mode').forEach(mode => {
+            mode.addEventListener('click', function() {
+                document.querySelectorAll('.game-mode').forEach(m => m.classList.remove('selected'));
+                this.classList.add('selected');
+                gameState.gameMode = this.dataset.mode;
+                
+                // تحديث رسالة الحالة
+                const statusMessages = {
+                    'bot': 'العب ضد الروبوت - اضغط ابدأ للبداية',
+                    'random': 'انتظر لاعباً عشوائياً - اضغط ابدأ للبحث',
+                    'friend': 'ارسل رابط الدعوة لصديقك'
+                };
+                
+                document.getElementById('gameStatus').textContent = statusMessages[gameState.gameMode] || 'اختر طريقة اللعب';
+                
+                // إذا كان وضع الصديق، اعرض رابط الدعوة
+                if (gameState.gameMode === 'friend') {
+                    const inviteLink = `${window.location.origin}?invite=${gameState.playerName}`;
+                    alert(`ارسل هذا الرابط لصديقك:\n\n${inviteLink}`);
+                }
+            });
+        });
+
+        // بدء اللعبة
+        document.getElementById('playBtn').addEventListener('click', function() {
+            if (gameState.isPlaying) return;
+            
+            gameState.isPlaying = true;
+            gameState.currentGameId = Date.now();
+            
+            // تعطيل زر البدء وتفعيل زر الإنهاء
+            this.disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+            
+            // تحديث الحالة بناءً على طريقة اللعب
+            let status = '';
+            let opponent = '';
+            
+            switch (gameState.gameMode) {
+                case 'bot':
+                    opponent = 'روبوت';
+                    status = 'جاري تحضير الروبوت...';
+                    break;
+                case 'random':
+                    opponent = `اللاعب_${Math.floor(Math.random() * 1000)}`;
+                    status = 'جاري البحث عن لاعب...';
+                    break;
+                case 'friend':
+                    opponent = 'صديقك';
+                    status = 'بانتظار انضمام الصديق...';
+                    break;
+            }
+            
+            gameState.opponent = opponent;
+            document.getElementById('gameStatus').textContent = status;
+            document.getElementById('playersTurn').textContent = 'جاري التحضير...';
+            
+            // محاكاة تأخير للبحث عن لاعب
+            setTimeout(() => {
+                if (!gameState.isPlaying) return;
+                
+                document.getElementById('gameStatus').textContent = `تم العثور على ${opponent}!`;
+                document.getElementById('playersTurn').textContent = 'دورك! اضغط على القمر عندما يضيء';
+                
+                // بدء الجولة الفعلية
+                startGameRound();
+            }, 2000);
+            
+            // إضافة رسالة دردشة
+            addChatMessage('system', `${gameState.playerName} بدأ لعبة جديدة ضد ${opponent}`);
+        });
+
+        // إنهاء اللعبة
+        document.getElementById('stopBtn').addEventListener('click', function() {
+            if (!gameState.isPlaying) return;
+            
+            endGame('تم إنهاء اللعبة من قبل اللاعب');
+        });
+
+        // بدء جولة اللعبة
+        function startGameRound() {
+            if (!gameState.isPlaying) return;
+            
+            // إعادة تعيين العرض
+            document.getElementById('moonDisplay').innerHTML = '<i class="fas fa-moon"></i>';
+            document.getElementById('moonDisplay').style.color = '#666';
+            
+            // جعل دور اللاعب
+            gameState.isPlayerTurn = true;
+            document.getElementById('playersTurn').textContent = 'دورك! اضغط على القمر عندما يضيء';
+            
+            // وقت عشوائي للوميض (بين 1.5 و 4 ثواني)
+            const flashTime = 1500 + Math.random() * 2500;
+            
+            setTimeout(() => {
+                if (!gameState.isPlaying) return;
+                
+                // إضاءة القمر
+                document.getElementById('moonDisplay').style.color = '#ffd700';
+                document.getElementById('moonDisplay').style.textShadow = '0 0 30px rgba(255, 215, 0, 0.7)';
+                document.getElementById('gameStatus').textContent = 'الآن! اضغط على القمر';
+                
+                // بدء العد التنازلي للسرعة (0.5 إلى 1.5 ثانية)
+                const reactionTime = 500 + Math.random() * 1000;
+                
+                setTimeout(() => {
+                    if (!gameState.isPlaying) return;
+                    
+                    // إذا لم يضغط اللاعب في الوقت المناسب
+                    if (gameState.isPlayerTurn) {
+                        document.getElementById('gameStatus').textContent = 'بطيء! خسرت هذه الجولة';
+                        document.getElementById('playersTurn').textContent = `دور ${gameState.opponent}`;
+                        gameState.isPlayerTurn = false;
+                        
+                        // دور الخصم
+                        setTimeout(() => playOpponentTurn(), 1000);
+                    }
+                }, reactionTime);
+            }, flashTime);
+        }
+
+        // الضغط على القمر
+        document.getElementById('moonDisplay').addEventListener('click', function() {
+            if (!gameState.isPlaying || !gameState.isPlayerTurn) return;
+            
+            // التحقق من أن القمر مضيء
+            if (this.style.color === 'rgb(255, 215, 0)') {
+                // فوز اللاعب!
+                document.getElementById('gameStatus').textContent = 'ممتاز! فزت بهذه الجولة';
+                gameState.isPlayerTurn = false;
+                
+                // لون الفوز
+                this.style.color = '#4CAF50';
+                this.innerHTML = '<i class="fas fa-trophy"></i>';
+                
+                // بعد تأخير قصير، دور الخصم
+                setTimeout(() => {
+                    if (!gameState.isPlaying) return;
+                    document.getElementById('playersTurn').textContent = `دور ${gameState.opponent}`;
+                    setTimeout(() => playOpponentTurn(), 1000);
+                }, 1500);
+            } else {
+                document.getElementById('gameStatus').textContent = 'مبكر! خسرت هذه الجولة';
+                gameState.isPlayerTurn = false;
+                
+                // لون الخسارة
+                this.style.color = '#ff416c';
+                this.innerHTML = '<i class="fas fa-times"></i>';
+                
+                // دور الخصم
+                setTimeout(() => {
+                    document.getElementById('playersTurn').textContent = `دور ${gameState.opponent}`;
+                    setTimeout(() => playOpponentTurn(), 1000);
+                }, 1500);
+            }
+        });
+
+        // دور الخصم
+        function playOpponentTurn() {
+            if (!gameState.isPlaying) return;
+            
+            // إعادة تعيين العرض
+            document.getElementById('moonDisplay').innerHTML = '<i class="fas fa-moon"></i>';
+            document.getElementById('moonDisplay').style.color = '#666';
+            
+            // وقت عشوائي للوميض للخصم
+            const flashTime = 1000 + Math.random() * 2000;
+            
+            setTimeout(() => {
+                if (!gameState.isPlaying) return;
+                
+                // إضاءة القمر للخصم
+                document.getElementById('moonDisplay').style.color = '#ffd700';
+                document.getElementById('gameStatus').textContent = `دور ${gameState.opponent}...`;
+                
+                // سرعة رد فعل الخصم
+                const opponentReactionTime = 300 + Math.random() * 800;
+                
+                setTimeout(() => {
+                    if (!gameState.isPlaying) return;
+                    
+                    // احتمالية فوز/خسارة الخصم
+                    const opponentWins = Math.random() > 0.5;
+                    
+                    if (opponentWins) {
+                        document.getElementById('gameStatus').textContent = `${gameState.opponent} فاز بالجولة!`;
+                        document.getElementById('moonDisplay').style.color = '#ff416c';
+                        document.getElementById('moonDisplay').innerHTML = '<i class="fas fa-times"></i>';
+                        
+                        // إذا كان الروبوت، يكون لديه نقطة مسبقة
+                        if (gameState.gameMode === 'bot') {
+                            // نهاية اللعبة بخسارة اللاعب
+                            setTimeout(() => endGame(`خسرت ضد ${gameState.opponent}!`), 2000);
+                        } else {
+                            // جولة أخرى
+                            setTimeout(() => {
+                                document.getElementById('playersTurn').textContent = 'دورك! اضغط على القمر عندما يضيء';
+                                gameState.isPlayerTurn = true;
+                                startGameRound();
+                            }, 2000);
+                        }
+                    } else {
+                        document.getElementById('gameStatus').textContent = `${gameState.opponent} خسر الجولة!`;
+                        document.getElementById('moonDisplay').style.color = '#4CAF50';
+                        document.getElementById('moonDisplay').innerHTML = '<i class="fas fa-trophy"></i>';
+                        
+                        // فوز اللاعب باللعبة
+                        setTimeout(() => {
+                            // إضافة نقطة للفائز
+                            gameState.points += 1;
+                            gameState.wins += 1;
+                            
+                            // تحديث المتصدرين
+                            updatePlayerInLeaderboard();
+                            
+                            // إنهاء اللعبة بفوز
+                            endGame(`مبروك! فزت ضد ${gameState.opponent} وربحت نقطة!`);
+                        }, 2000);
+                    }
+                }, opponentReactionTime);
+            }, flashTime);
+        }
+
+        // إنهاء اللعبة
+        function endGame(message) {
+            gameState.isPlaying = false;
+            
+            // تحديث الأزرار
+            document.getElementById('playBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            
+            // عرض نتيجة النهائية
+            document.getElementById('gameStatus').textContent = message;
+            document.getElementById('playersTurn').textContent = 'انتهت اللعبة';
+            
+            // عرض الإشعار
+            showNotification(message);
+            
+            // إضافة رسالة دردشة
+            addChatMessage('system', `${gameState.playerName}: ${message}`);
+            
+            // إعادة تعيين عرض القمر
+            document.getElementById('moonDisplay').innerHTML = '<i class="fas fa-moon"></i>';
+            document.getElementById('moonDisplay').style.color = '#ffd700';
+        }
+
+        // تحديث اللاعب في المتصدرين
+        function updatePlayerInLeaderboard() {
+            // البحث عن اللاعب في المتصدرين
+            let playerIndex = leaderboard.findIndex(p => p.id === 999);
+            
+            if (playerIndex === -1) {
+                // إضافة اللاعب الجديد
+                leaderboard.push({
+                    id: 999,
+                    name: gameState.playerName,
+                    points: gameState.points,
+                    wins: gameState.wins,
+                    isOnline: true,
+                    rank: 101
+                });
+                playerIndex = leaderboard.length - 1;
+            } else {
+                // تحديث بيانات اللاعب الحالي
+                leaderboard[playerIndex].points = gameState.points;
+                leaderboard[playerIndex].wins = gameState.wins;
+                leaderboard[playerIndex].name = gameState.playerName;
+                leaderboard[playerIndex].isOnline = true;
+            }
+            
+            // إعادة ترتيب المتصدرين
+            leaderboard.sort((a, b) => b.points - a.points);
+            
+            // تحديث المراكز
+            leaderboard.forEach((player, index) => {
+                player.rank = index + 1;
+                if (player.id === 999) {
+                    gameState.rank = player.rank;
+                }
+            });
+            
+            // الاحتفاظ بأفضل 100 لاعب فقط
+            if (leaderboard.length > 100) {
+                leaderboard = leaderboard.slice(0, 100);
+            }
+            
+            updateLeaderboardDisplay();
+        }
+
+        // إضافة رسالة دردشة
+        function addChatMessage(sender, message) {
+            const chatMessagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender === 'system' ? 'system' : ''}`;
+            messageDiv.textContent = `${sender === 'system' ? '' : sender + ': '}${message}`;
+            
+            chatMessagesDiv.appendChild(messageDiv);
+            chatMessagesDiv.scrollTop = chatMessagesDiv.scrollHeight;
+            
+            // حفظ الرسالة
+            chatMessages.push({ sender, message, time: new Date() });
+            
+            // حفظ آخر 50 رسالة فقط
+            if (chatMessages.length > 50) {
+                chatMessages.shift();
+            }
+        }
+
+        // إرسال رسالة دردشة
+        document.getElementById('sendChatBtn').addEventListener('click', sendChatMessage);
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendChatMessage();
+            }
+        });
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message !== '') {
+                addChatMessage(gameState.playerName, message);
+                input.value = '';
+                
+                // محاكاة ردود عشوائية من لاعبين آخرين
+                if (Math.random() > 0.7) {
+                    setTimeout(() => {
+                        const botNames = ['روبوت_اللعبة', 'مدير_النظام', 'لاعب_متفائل', 'محترف_أقمار'];
+                        const botMessages = [
+                            'لعبة رائعة!',
+                            'من يريد اللعب؟',
+                            'مبروك للفائز!',
+                            'حظاً موفقاً للجميع',
+                            'أنا هنا للعب فقط'
+                        ];
+                        
+                        const randomBot = botNames[Math.floor(Math.random() * botNames.length)];
+                        const randomMsg = botMessages[Math.floor(Math.random() * botMessages.length)];
+                        
+                        addChatMessage(randomBot, randomMsg);
+                    }, 1000 + Math.random() * 3000);
+                }
+            }
+        }
+
+        // عرض الإشعارات
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // التهيئة
+        function init() {
+            // تحميل البيانات المحفوظة
+            const savedData = localStorage.getItem('moonGameData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                gameState.playerName = data.playerName || gameState.playerName;
+                gameState.points = data.points || 0;
+                gameState.wins = data.wins || 0;
+            }
+            
+            // تهيئة المتصدرين
+            initLeaderboard();
+            
+            // تحديث اللاعب في المتصدرين
+            updatePlayerInLeaderboard();
+            
+            // رسالة ترحيب
+            addChatMessage('system', `مرحباً ${gameState.playerName}! ابدأ باللعب الآن.`);
+            
+            // محاكاة لاعبين متصلين
+            setInterval(() => {
+                onlinePlayers = 50 + Math.floor(Math.random() * 50);
+                document.getElementById('onlinePlayers').textContent = onlinePlayers;
+                
+                // تحديث حالة الاتصال العشوائية للاعبين
+                leaderboard.forEach(player => {
+                    if (player.id !== 999) {
+                        player.isOnline = Math.random() > 0.3;
+                    }
+                });
+                
+                updateLeaderboardDisplay();
+            }, 10000);
+            
+            // حفظ البيانات عند الخروج
+            window.addEventListener('beforeunload', function() {
+                localStorage.setItem('moonGameData', JSON.stringify({
+                    playerName: gameState.playerName,
+                    points: gameState.points,
+                    wins: gameState.wins
+                }));
+            });
+        }
+
+        // بدء التطبيق
+        init();
+    </script>
+</body>
+</html>
